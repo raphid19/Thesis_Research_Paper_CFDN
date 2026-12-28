@@ -1,0 +1,28 @@
+# Data, weights and Colab outputs stay on Google Drive, never in git
+data/
+runs/
+*.zip
+*.pt
+*.pth
+*.onnx
+*.npz
+*.npy
+*.cache
+results/*/raw/
+
+# Secrets: never commit tokens or keys
+kaggle.json
+*.env
+.env*
+*token*
+*secret*
+
+# Old code copies made by the Step 0 notebook
+*.replaced_*
+
+# Python / editor clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.DS_Store

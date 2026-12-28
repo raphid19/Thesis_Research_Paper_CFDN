@@ -1,0 +1,20 @@
+{
+ "R1": {
+  "sec_per_iter": 0.5326,
+  "peak_mem_gb": 14.34,
+  "diag_seconds": 24.7,
+  "epoch_minutes": 7.4
+ },
+ "R4": {
+  "sec_per_iter": 0.6161,
+  "peak_mem_gb": 14.34,
+  "diag_seconds": 25.3,
+  "epoch_minutes": 8.5
+ },
+ "meta": {
+  "gpu": "Tesla T4",
+  "batch": 16,
+  "iters_per_epoch": 774,
+  "dev_val_seconds": 9.1
+ }
+}

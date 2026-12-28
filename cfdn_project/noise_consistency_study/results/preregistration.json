@@ -1,0 +1,97 @@
+{
+ "written": "2026-12-28 14:12:51 UTC",
+ "question": "Does noise hurt YOLO26s's NMS-free one-to-one head more than its one-to-many head with NMS, and can a training-only clean-to-noisy feature consistency loss, placed at the right depth and weighted to follow ProgLoss, close that gap?",
+ "start_weights": "July 2026 plain YOLO26s baseline (copied to start_weights_july_plain.pt, outputs identical)",
+ "runs": {
+  "R1": "noise augmentation, seed 1",
+  "R4": "R1 + consistency at layers 16/19/22",
+  "R3": "R1 + consistency at layers 4/6",
+  "R2": "R1 with seed 2",
+  "R5": "the better of R3/R4, with the consistency weight multiplied by (o2m weight / 0.8); \"better\" = higher mean AP50 (IoU 0.5) over the 15 noise settings on the 500 dev images, one-to-one head, last epoch; WIDER val is never used to choose",
+  "A0": "clean fine-tune (no noise), same data and settings; R1 - A0 separates the effect of noise from the new labels and extra epochs"
+ },
+ "priority": [
+  "R1",
+  "R4",
+  "R3",
+  "R2",
+  "A0",
+  "R5"
+ ],
+ "minimum_set": [
+  "R1",
+  "R4",
+  "R2"
+ ],
+ "consistency_loss": "1 - cosine per location, target = same network on the clean image, stop-gradient; clean pass in train mode on the full clean batch with BatchNorm running statistics frozen; loss over noised images only",
+ "lambda_rule": "consistency gradient = 0.2 x detection gradient at layer 16 (R4) / layer 6 (R3), median over 30 iterations at the start",
+ "lambda": {
+  "R4": 2.36,
+  "R3": 4.13
+ },
+ "training": {
+  "imgsz": 640,
+  "optimizer": "SGD",
+  "lr0": 0.001,
+  "lrf": 0.1,
+  "momentum": 0.937,
+  "weight_decay": 0.0005,
+  "warmup_epochs": 1.0,
+  "warmup_bias_lr": 0.001,
+  "mosaic": 0.0,
+  "close_mosaic": 0,
+  "mixup": 0.0,
+  "cutmix": 0.0,
+  "copy_paste": 0.0,
+  "deterministic": true,
+  "amp": true,
+  "workers": 2,
+  "patience": 1000,
+  "plots": false,
+  "val": true,
+  "save_period": -1,
+  "exist_ok": true,
+  "cache": false,
+  "batch": 16,
+  "noise_p": 0.5,
+  "train_noise": "Gaussian sigma 5-50 or Poisson-Gaussian (peak 12-60, read noise 2-10; Poisson drawn as Gaussian with the same variance), 50/50, on GPU per batch; made at the photo full size and shrunk bilinearly like the test noise (Step F1: strength within 3.2% of the test pipeline); known differences: grey padding also gets noise, test noise slightly grainier",
+  "epochs_rule": "most epochs (min 10, max 20) that fit R1, R4, R3, R2, A0 + evaluation with 20% margin",
+  "epochs": 20,
+  "epochs_basis": "Step H timing on Tesla T4; a faster GPU only adds margin"
+ },
+ "evaluation": {
+  "wider": "WIDER FACE val, 3,226 images, official Easy/Medium/Hard, used once at the end",
+  "conditions": [
+   "clean",
+   "gauss_10",
+   "gauss_25",
+   "gauss_50",
+   "poisson_60",
+   "poisson_25",
+   "poisson_12",
+   "sp_0.02",
+   "sp_0.05",
+   "sp_0.1",
+   "jpeg_30",
+   "jpeg_15",
+   "jpeg_5",
+   "blur_1",
+   "blur_2",
+   "blur_3"
+  ],
+  "seen": "gauss, poisson",
+  "unseen": "sp, jpeg, blur",
+  "heads": "o2o (NMS-free) and o2m (NMS IoU 0.7), conf 0.001, max 1000 detections",
+  "metrics": "AP per condition; mPC and rPC for seen and unseen separately; DARK FACE (1,000 fixed labelled images) AP at IoU 0.5 with all faces and with faces under 20 px (full photo) not scored; paired bootstrap over images (1,000 resamples); noise floor |R1 - R2|",
+  "checkpoint": "last epoch (no checkpoint selection on WIDER val)"
+ },
+ "decision_rule": "Method paper if, for R3 or R4, (run minus R1) on mean AP over the 15 noise settings (WIDER Hard, one-to-one head) has a 95% paired-bootstrap CI that excludes 0, the gain is greater than 2 x |R1 - R2| on the same metric, and the run's clean Hard AP is no more than 0.5 points below R1's. Otherwise a diagnosis paper from the same runs.",
+ "baseline_july_results_file": "results/baseline_july/ap.json",
+ "baseline_july_summary": "o2o clean Hard 77.03, mean of 15 noise 72.63; o2m 77.83 / 73.46; DARK FACE AP50 o2o 8.3% (all) / 26.6% (20 px+)",
+ "baseline_observation": "On the July baseline the o2m - o2o Hard gap is about 0.8 points in every condition (0.61-1.13), so noise did not hurt the one-to-one head more before fine-tuning; whether this holds after fine-tuning is part of the question.",
+ "code_sha256_16": {
+  "ncs_data.py": "1a0c7d3d032f237c",
+  "ncs_eval.py": "2a0df63a86348d07",
+  "ncs_train.py": "dd2ef2b566882373"
+ }
+}

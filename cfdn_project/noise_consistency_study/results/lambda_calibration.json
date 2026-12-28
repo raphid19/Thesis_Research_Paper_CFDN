@@ -1,0 +1,22 @@
+{
+ "R4": {
+  "layer": 16,
+  "lam": 2.36,
+  "grad_ratio_median": 11.812,
+  "grad_cosine_median": 0.0132,
+  "consistency_loss_median": 0.18523,
+  "iterations": 30,
+  "batch": 16,
+  "gpu": "Tesla T4"
+ },
+ "R3": {
+  "layer": 6,
+  "lam": 4.13,
+  "grad_ratio_median": 20.654,
+  "grad_cosine_median": 0.0213,
+  "consistency_loss_median": 0.10354,
+  "iterations": 30,
+  "batch": 16,
+  "gpu": "Tesla T4"
+ }
+}
