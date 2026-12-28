@@ -26,3 +26,6 @@ __pycache__/
 .ipynb_checkpoints/
 .vscode/
 .DS_Store
+
+# Notebooks belong in git for this study (the parent cfdn_project/.gitignore ignores *.ipynb)
+!*.ipynb
